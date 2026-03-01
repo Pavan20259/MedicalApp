@@ -1,0 +1,76 @@
+@model MedicalApp.Models.ViewModels.PagedPatientViewModel
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Blood Group</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Registered</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Patients != null && Model.Patients.Any())
+            {
+                foreach (var patient in Model.Patients)
+                {
+                    <tr>
+                        <td>@patient.Id</td>
+                        <td>@patient.FullName</td>
+                        <td>@patient.Age</td>
+                        <td>@patient.Gender</td>
+                        <td><span class="badge badge-danger">@patient.BloodGroup</span></td>
+                        <td>@patient.Phone</td>
+                        <td>@patient.City</td>
+                        <td>@patient.CreatedAt.ToString("MMM dd, yyyy")</td>
+                        <td>
+                            <a href="@Url.Action("EditPatient", new { id = patient.Id })" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="deletePatient(@patient.Id)" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted">No patients found</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                <a class="page-link" href="#" onclick="searchPatients(@(Model.CurrentPage - 1)); return false;">Previous</a>
+            </li>
+            
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link" href="#" onclick="searchPatients(@i); return false;">@i</a>
+                </li>
+            }
+            
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                <a class="page-link" href="#" onclick="searchPatients(@(Model.CurrentPage + 1)); return false;">Next</a>
+            </li>
+        </ul>
+    </nav>
+    <p class="text-center text-muted">
+        Showing @((Model.CurrentPage - 1) * Model.PageSize + 1) to @Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalRecords) of @Model.TotalRecords patients
+    </p>
+}

@@ -1,0 +1,149 @@
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="dashboard-header mb-4">
+    <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+    <div class="d-flex justify-content-between align-items-center">
+        <span id="last-refreshed" class="text-muted">Last updated: <span id="refresh-time"></span></span>
+        <button onclick="refreshAllStats()" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-sync"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<div id="stats-container" class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Patients</h6>
+                        <h2 class="card-title mb-0" id="total-patients">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-user-injured fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Today's Appointments</h6>
+                        <h2 class="card-title mb-0" id="today-appointments">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar-day fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Pending Approvals</h6>
+                        <h2 class="card-title mb-0" id="pending-appointments">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-clock fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card stat-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Doctors</h6>
+                        <h2 class="card-title mb-0" id="total-doctors">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </h2>
+                    </div>
+                    <div>
+                        <i class="fas fa-user-md fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Recent Appointments</h5>
+                <button onclick="loadRecentAppointments()" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body" id="recent-appointments-container">
+                <div class="text-center p-4">
+                    <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                    <p class="mt-2 text-muted">Loading appointments...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+$(document).ready(function() {
+    refreshAllStats();
+    loadRecentAppointments();
+    
+    setInterval(function() {
+        refreshAllStats();
+        loadRecentAppointments();
+    }, 60000);
+});
+
+function refreshAllStats() {
+    $.ajax({
+        url: '@Url.Action("GetDashboardStats", "Dashboard", new { area = "Admin" })',
+        method: 'GET',
+        success: function(data) {
+            $('#total-patients').text(data.totalPatients.toLocaleString());
+            $('#today-appointments').text(data.todayAppointments);
+            $('#pending-appointments').text(data.pendingAppointments);
+            $('#total-doctors').text(data.totalDoctors);
+            $('#refresh-time').text(new Date().toLocaleTimeString());
+        },
+        error: function() {
+            console.error('Failed to load dashboard stats');
+        }
+    });
+}
+
+function loadRecentAppointments() {
+    $('#recent-appointments-container').load(
+        '@Url.Action("GetRecentAppointments", "Dashboard", new { area = "Admin" })',
+        function(response, status, xhr) {
+            if (status == "error") {
+                $('#recent-appointments-container').html('<p class="text-danger text-center">Failed to load appointments</p>');
+            }
+        }
+    );
+}
+</script>
+}

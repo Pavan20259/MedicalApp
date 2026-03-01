@@ -1,0 +1,27 @@
+@model MedicalApp.Models.Domain.Patient
+
+<div class="medical-history-tab">
+    <h4><i class="fas fa-file-medical"></i> Medical History</h4>
+    
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5>Patient Information</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Full Name:</strong> @Model.FullName</p>
+                    <p><strong>Age:</strong> @Model.Age years</p>
+                    <p><strong>Gender:</strong> @Model.Gender</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Blood Group:</strong> <span class="badge badge-danger">@Model.BloodGroup</span></p>
+                    <p><strong>Phone:</strong> @Model.Phone</p>
+                    <p><strong>Emergency Contact:</strong> @Model.EmergencyContact</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="alert alert-info mt-3">
+        <i class="fas fa-info-circle"></i> Medical records will be available after your appointments are completed.
+    </div>
+</div>

@@ -1,0 +1,107 @@
+@model List<MedicalApp.Models.ViewModels.AppointmentViewModel>
+@{
+    ViewBag.Title = "Manage Appointments";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-calendar-check"></i> Manage Appointments</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <!-- Filter buttons -->
+            <div class="btn-group mb-3" role="group">
+                <button type="button" class="btn btn-outline-primary active" onclick="filterAppointments('all')">All</button>
+                <button type="button" class="btn btn-outline-warning" onclick="filterAppointments('Pending')">Pending</button>
+                <button type="button" class="btn btn-outline-success" onclick="filterAppointments('Confirmed')">Confirmed</button>
+                <button type="button" class="btn btn-outline-info" onclick="filterAppointments('Completed')">Completed</button>
+                <button type="button" class="btn btn-outline-danger" onclick="filterAppointments('Cancelled')">Cancelled</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover" id="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Symptoms</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var apt in Model)
+                        {
+                            <tr data-status="@apt.Status">
+                                <td>
+                                    <strong>@apt.AppointmentDate.ToString("MMM dd, yyyy")</strong><br />
+                                    <small class="text-muted">@apt.AppointmentDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>@apt.PatientName</td>
+                                <td>@apt.DoctorName</td>
+                                <td>@(string.IsNullOrEmpty(apt.Symptoms) ? "-" : apt.Symptoms)</td>
+                                <td>
+                                    <span class="badge badge-@(apt.Status == "Pending" ? "warning" : apt.Status == "Confirmed" ? "success" : apt.Status == "Completed" ? "info" : "danger")">
+                                        @apt.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (apt.Status == "Pending")
+                                    {
+                                        <button class="btn btn-sm btn-success" onclick="updateStatus(@apt.Id, 'Confirmed')">
+                                            <i class="fas fa-check"></i> Confirm
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="updateStatus(@apt.Id, 'Cancelled')">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </button>
+                                    }
+                                    else if (apt.Status == "Confirmed")
+                                    {
+                                        <button class="btn btn-sm btn-info" onclick="updateStatus(@apt.Id, 'Completed')">
+                                            <i class="fas fa-check-double"></i> Complete
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function updateStatus(id, status) {
+    $.post('@Url.Action("UpdateAppointmentStatus")', { id: id, status: status }, function(response) {
+        if (response.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + response.message);
+        }
+    });
+}
+
+function filterAppointments(status) {
+    $('.btn-group button').removeClass('active');
+    event.target.classList.add('active');
+    
+    if (status === 'all') {
+        $('#appointments-table tbody tr').show();
+    } else {
+        $('#appointments-table tbody tr').hide();
+        $('#appointments-table tbody tr[data-status="' + status + '"]').show();
+    }
+}
+</script>
+}

@@ -1,0 +1,106 @@
+@{
+    ViewBag.Title = "Patient Dashboard";
+    Layout = "~/Views/Shared/_PatientLayout.cshtml";
+}
+
+<div class="patient-dashboard">
+    <div class="welcome-banner card mb-4">
+        <div class="card-body">
+            <h2>Welcome back, @ViewBag.PatientName! <i class="fas fa-hand-wave"></i></h2>
+            <p class="lead mb-0">Your next appointment: <strong id="next-appointment" class="text-primary">Loading...</strong></p>
+        </div>
+    </div>
+
+    <div id="patient-stats" class="row mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3 id="total-visits"><i class="fas fa-spinner fa-spin"></i></h3>
+                    <p class="mb-0">Total Visits</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3 id="upcoming-count"><i class="fas fa-spinner fa-spin"></i></h3>
+                    <p class="mb-0">Upcoming</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3><i class="fas fa-heartbeat"></i></h3>
+                    <p class="mb-0">Health Status</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="appointments-tab" data-toggle="tab" href="#" role="tab" onclick="loadTab('appointments'); return false;">
+                <i class="fas fa-calendar-check"></i> My Appointments
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="history-tab" data-toggle="tab" href="#" role="tab" onclick="loadTab('history'); return false;">
+                <i class="fas fa-file-medical"></i> Medical History
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="prescriptions-tab" data-toggle="tab" href="#" role="tab" onclick="loadTab('prescriptions'); return false;">
+                <i class="fas fa-pills"></i> Prescriptions
+            </a>
+        </li>
+    </ul>
+
+    <div id="tab-content-area" class="tab-content p-4 border border-top-0">
+        <div class="text-center p-4">
+            <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+            <p class="mt-2 text-muted">Loading...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+$(function() {
+    loadPatientStats();
+    loadTab('appointments');
+});
+
+function loadPatientStats() {
+    $.ajax({
+        url: '@Url.Action("GetMyStats", "Dashboard", new { area = "Patient" })',
+        success: function(data) {
+            $('#total-visits').text(data.totalAppointments);
+            $('#upcoming-count').text(data.upcomingAppointments);
+            $('#next-appointment').text(data.nextAppointmentDate || 'No upcoming appointment');
+        },
+        error: function() {
+            console.error('Failed to load stats');
+        }
+    });
+}
+
+function loadTab(tabName) {
+    $('.nav-link').removeClass('active');
+    $('#' + tabName + '-tab').addClass('active');
+    
+    $('#tab-content-area').html('<div class="text-center p-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">Loading...</p></div>');
+    
+    $.ajax({
+        url: '@Url.Action("GetTabContent", "Dashboard", new { area = "Patient" })',
+        data: { tab: tabName },
+        success: function(html) {
+            $('#tab-content-area').html(html);
+        },
+        error: function() {
+            $('#tab-content-area').html('<div class="alert alert-danger">Failed to load content</div>');
+        }
+    });
+}
+</script>
+}

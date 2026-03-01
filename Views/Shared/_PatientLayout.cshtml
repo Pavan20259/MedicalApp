@@ -1,0 +1,79 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Patient Dashboard</title>
+    @Styles.Render("~/Content/css")
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="patient-body">
+    <div class="wrapper">
+        <nav id="sidebar" class="sidebar sidebar-patient">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-user-circle"></i> Patient Portal</h3>
+            </div>
+            <ul class="list-unstyled components">
+                <li class="@(ViewContext.RouteData.Values["action"].ToString() == "Index" ? "active" : "")">
+                    <a href="@Url.Action("Index", "Dashboard", new { area = "Patient" })">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="@(ViewContext.RouteData.Values["action"].ToString() == "BookAppointment" ? "active" : "")">
+                    <a href="@Url.Action("BookAppointment", "Dashboard", new { area = "Patient" })">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment
+                    </a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Logout", "Account", new { area = "" })">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-info">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <span class="ml-3"><strong>Welcome, @ViewBag.PatientName</strong></span>
+                </div>
+            </nav>
+
+            <div class="container-fluid mt-4">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        @TempData["Success"]
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        @TempData["Error"]
+                        <button type="button" class="close" data-dismiss="alert">&times;</button>
+                    </div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    <script>
+        $(document).ready(function () {
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+            });
+        });
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,44 @@
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="jumbotron text-center">
+    <h1 class="display-4"><i class="fas fa-hospital"></i> Welcome to Medical Hospital</h1>
+    <p class="lead">Complete Hospital Management System</p>
+    <hr class="my-4">
+    <p>Manage patients, doctors, appointments, and medical records efficiently</p>
+    <a class="btn btn-primary btn-lg" href="@Url.Action("Login", "Account")" role="button">
+        <i class="fas fa-sign-in-alt"></i> Login to Continue
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-user-injured fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Patient Management</h5>
+                <p class="card-text">Comprehensive patient registration and medical history tracking.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-check fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Appointment Scheduling</h5>
+                <p class="card-text">Easy online appointment booking with doctor availability.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-user-md fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Doctor Management</h5>
+                <p class="card-text">Manage doctors, specializations, and consultation fees.</p>
+            </div>
+        </div>
+    </div>
+</div>
