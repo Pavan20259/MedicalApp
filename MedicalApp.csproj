@@ -237,6 +237,10 @@
     <Content Include="DEPLOYMENT_GUIDE.md" />
     <Content Include="Areas\Admin\Views\Dashboard\Appointments.cshtml" />
     <Content Include="Areas\Admin\Views\Dashboard\Doctors.cshtml" />
+    <Content Include="Areas\Admin\Views\Dashboard\CreatePatient.cshtml" />
+    <Content Include="Areas\Admin\Views\Dashboard\EditDoctor.cshtml" />
+    <Content Include="Areas\Admin\Views\Dashboard\CreateDoctor.cshtml" />
+    <Content Include="Areas\Admin\Views\Dashboard\EditPatient.cshtml" />
     <None Include="packages.config" />
     <None Include="README.md" />
     <None Include="QUICK_START.md" />

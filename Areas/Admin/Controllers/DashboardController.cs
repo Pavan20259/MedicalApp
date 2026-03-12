@@ -4,6 +4,8 @@ using System.Web.Mvc;
 using MedicalApp.Filters;
 using MedicalApp.Services;
 using MedicalApp.Models.ViewModels;
+using MedicalApp.Models.Domain;
+using MedicalApp.Repositories;
 
 namespace MedicalApp.Areas.Admin.Controllers
 {
@@ -153,6 +155,98 @@ namespace MedicalApp.Areas.Admin.Controllers
             {
                 _patientService.Delete(id);
                 return Json(new { success = true, message = "Patient deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        // Doctor CRUD Actions
+        public ActionResult CreateDoctor()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CreateDoctor(Doctor model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                var repo = DependencyResolver.Current.GetService<IRepository<Doctor>>();
+                model.CreatedAt = DateTime.Now;
+                repo.Add(model);
+                repo.SaveChanges();
+                TempData["Success"] = "Doctor created successfully";
+                return RedirectToAction("Doctors");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(model);
+            }
+        }
+
+        public ActionResult EditDoctor(int id)
+        {
+            var doctor = _doctorService.GetById(id);
+            if (doctor == null)
+                return HttpNotFound();
+
+            return View(doctor);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult EditDoctor(Doctor model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                var repo = DependencyResolver.Current.GetService<IRepository<Doctor>>();
+                var doctor = repo.GetById(model.Id);
+                if (doctor == null)
+                    return HttpNotFound();
+
+                doctor.FullName = model.FullName;
+                doctor.Specialization = model.Specialization;
+                doctor.Phone = model.Phone;
+                doctor.Email = model.Email;
+                doctor.ConsultationFee = model.ConsultationFee;
+                doctor.IsAvailable = model.IsAvailable;
+
+                repo.Update(doctor);
+                repo.SaveChanges();
+
+                TempData["Success"] = "Doctor updated successfully";
+                return RedirectToAction("Doctors");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return View(model);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult DeleteDoctor(int id)
+        {
+            try
+            {
+                var repo = DependencyResolver.Current.GetService<IRepository<Doctor>>();
+                var doctor = repo.GetById(id);
+                if (doctor != null)
+                {
+                    repo.Remove(doctor);
+                    repo.SaveChanges();
+                }
+                return Json(new { success = true, message = "Doctor deleted successfully" });
             }
             catch (Exception ex)
             {
